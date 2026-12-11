@@ -1,0 +1,92 @@
+# Reconstructed from orbit.exe 1.5.0 (Tauri 2).
+# Crate name and module tree are taken from the binary itself:
+#   - library crate: orbit_lib   (type names: orbit_lib::timers::Timers, ...)
+#   - binary crate:  orbit       (panic site string "orbit::panic")
+# Dependency names and versions below are the exact ones found in the
+# embedded ".cargo/registry/src/index.crates.io-1949cf8c6b5b557f/<crate>-<version>"
+# paths of the executable.
+
+[package]
+name = "orbit"
+version = "1.5.0"
+description = "Dynamic Island for Windows"
+edition = "2021"
+rust-version = "1.85"
+
+[lib]
+name = "orbit_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# --- Tauri core ---
+tauri = { version = "2.12.6", features = [] }
+tauri-plugin-autostart = "2.7.0"
+tauri-plugin-global-shortcut = "2.4.1"
+tauri-plugin-opener = "2.7.3"
+tauri-plugin-single-instance = "2"           # "single-instance" string in the binary
+tauri-plugin-updater = "2.14.1"
+
+# --- serialization / utilities ---
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+anyhow = "1.0.104"
+thiserror = "2"
+once_cell = "1.21.4"
+regex = "1.13.1"
+glob = "0.3.4"
+semver = "1.0.28"
+time = { version = "0.3.55", features = ["formatting", "local-offset"] }
+
+# --- HTTP (lyrics, Deezer, updater, art) ---
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls-tls"] }
+rustls = "0.23.46"
+url = "2.5.8"
+base64 = "0.23.1"
+infer = "0.22.0"                             # art mime sniffing
+zip = "9.7.0"                                # embedded resource handling
+
+# --- async / concurrency ---
+tokio = { version = "1.54.1", features = ["sync", "time", "rt", "macros"] }
+crossbeam-channel = "0.5.17"
+futures-util = "0.3.34"
+
+# --- Windows integration ---
+windows = { version = "0.62.2", features = [
+  "Win32_Foundation",
+  "Win32_System_Com",
+  "Win32_System_Power",
+  "Win32_Devices_Bluetooth",
+  "Win32_Devices_Enumeration",
+  "Win32_UI_Shell",
+  "Win32_UI_Shell_PropertiesSystem",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_Media_Audio",
+  "Win32_Media_Audio_Endpoints",
+  "Win32_System_Registry",
+  "Win32_NetworkManagement_IpHelper",
+  "Media_Control",
+  "Media_Control_Generic",
+  "Media_Core",
+  "Devices_Enumeration",
+  "Devices_Radios",
+  "Devices_Bluetooth",
+  "UI_Notifications_Management",
+  "UI_Notifications",
+  "Foundation_Collections",
+  "Foundation",
+]}
+windows-registry = "0.6.1"
+wmi = "0.18.4"                               # brightness + Bluetooth AEP via WMI
+sysinfo = "0.38.4"                           # CPU / RAM / disks / network
+windows-collections = "0.3.2"
+webview2-com = "0.39.1"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
